@@ -9,6 +9,7 @@ import {
   Routes,
   SlashCommandBuilder,
   EmbedBuilder,
+  PermissionFlagsBits,
 } from 'discord.js';
 import { getAdminDb } from './lib/firebase.js';
 import initModmail from './modmail.js';
@@ -57,6 +58,12 @@ const commands = [
   new SlashCommandBuilder()
     .setName('bumpleaderboard')
     .setDescription('Show who has bumped the server the most'),
+  new SlashCommandBuilder()
+    .setName('bumpedit')
+    .setDescription('Edit a user\'s bump count (staff only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .addUserOption(opt => opt.setName('user').setDescription('The user to edit').setRequired(true))
+    .addIntegerOption(opt => opt.setName('count').setDescription('New bump count').setRequired(true).setMinValue(0)),
   getKeywordSlashCommand(),
 ].map((cmd) => cmd.toJSON());
 

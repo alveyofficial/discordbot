@@ -74,9 +74,24 @@ export default function initBump({ client, adminDb }) {
     }
   });
 
-  // ── /bumpleaderboard interaction ─────────────────────────────────────────────
+  // ── /bumpleaderboard and /bumpedit interactions ──────────────────────────────
   client.on('interactionCreate', async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
+
+    // ── /bumpedit ──────────────────────────────────────────────────────────────
+    if (interaction.commandName === 'bumpedit') {
+      const staffRoles = (process.env.STAFF_ROLE_ID || '').split(',').map(r => r.trim()).filter(Boolean);
+      const isStaff = interaction.member?.roles?.cache?.some(r => staffRoles.includes(r.id));
+      if (!isStaff) {
+        return interaction.reply({ content: 'Only staff can edit bump counts.', ephemeral: true });
+      }
+      const target = interaction.options.getUser('user', true);
+      const newCount = interaction.options.getInteger('count', true);
+      await bumpCollection.doc(target.id).set({ count: newCount, lastBump: Date.now() }, { merge: true });
+      return interaction.reply({ content: `✅ Set **${target.username}**'s bump count to **${newCount}**.`, ephemeral: true });
+    }
+
+    // ── /bumpleaderboard ───────────────────────────────────────────────────────
     if (interaction.commandName !== 'bumpleaderboard') return;
 
     try {
