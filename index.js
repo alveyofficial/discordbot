@@ -14,6 +14,7 @@ import { getAdminDb } from './lib/firebase.js';
 import initModmail from './modmail.js';
 import initAI from './ai-handler.js';
 import initReminders from './reminders.js';
+import initBump from './bump.js';
 
 // ── Startup env check ────────────────────────────────────────────────────────
 const REQUIRED_ENV = [
@@ -52,6 +53,9 @@ const commands = [
         .setMinValue(1)
         .setMaxValue(10080)
     ),
+  new SlashCommandBuilder()
+    .setName('bumpleaderboard')
+    .setDescription('Show who has bumped the server the most'),
 ].map((cmd) => cmd.toJSON());
 
 // ── Discord client ────────────────────────────────────────────────────────────
@@ -96,6 +100,7 @@ client.once('ready', async () => {
   initModmail({ client, adminDb });
   initAI({ client, adminDb });
   initReminders({ client, adminDb });
+  initBump({ client, adminDb });
 });
 
 // ── Slash command interactions ────────────────────────────────────────────────
@@ -118,6 +123,10 @@ client.on('interactionCreate', async (interaction) => {
         {
           name: '⏰ Reminders',
           value: 'Use `/remindme` to set a reminder. I\'ll DM you when it\'s time.',
+        },
+        {
+          name: '⬆️ Bump Leaderboard',
+          value: 'Use `/bumpleaderboard` to see who has bumped the server the most.',
         }
       );
     await interaction.reply({ embeds: [embed] });
