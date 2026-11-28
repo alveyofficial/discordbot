@@ -15,6 +15,7 @@ import initModmail from './modmail.js';
 import initAI from './ai-handler.js';
 import initReminders from './reminders.js';
 import initBump from './bump.js';
+import initKeywords, { getKeywordSlashCommand } from './keywords.js';
 
 // ── Startup env check ────────────────────────────────────────────────────────
 const REQUIRED_ENV = [
@@ -56,6 +57,7 @@ const commands = [
   new SlashCommandBuilder()
     .setName('bumpleaderboard')
     .setDescription('Show who has bumped the server the most'),
+  getKeywordSlashCommand(),
 ].map((cmd) => cmd.toJSON());
 
 // ── Discord client ────────────────────────────────────────────────────────────
@@ -101,6 +103,7 @@ client.once('ready', async () => {
   initAI({ client, adminDb });
   initReminders({ client, adminDb });
   initBump({ client, adminDb });
+  initKeywords({ client, adminDb });
 });
 
 // ── Slash command interactions ────────────────────────────────────────────────
@@ -152,6 +155,10 @@ client.on('interactionCreate', async (interaction) => {
         {
           name: 'Reminders',
           value: 'Users set their own reminders via `/remindme`. No staff action needed.',
+        },
+        {
+          name: 'Keywords',
+          value: '`/keyword set trigger:word response:text` — add a trigger\n`/keyword remove trigger:word` — remove one\n`/keyword list` — see all active triggers',
         }
       );
     await interaction.reply({ embeds: [embed], ephemeral: true });
