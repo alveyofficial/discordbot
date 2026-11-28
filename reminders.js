@@ -1,18 +1,22 @@
-import { Timestamp, FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 
 export default function initReminders({ client, adminDb, config = {} }) {
   // Poll every 60 seconds for due reminders
   setInterval(async () => {
     try {
-      const now = Timestamp.now();
+      // Only filter by sent==false — filter sendAt in JS to avoid needing a composite index
       const snapshot = await adminDb
         .collection('discord_reminders')
         .where('sent', '==', false)
-        .where('sendAt', '<=', now)
         .get();
 
+      const now = Date.now();
       for (const doc of snapshot.docs) {
         const reminder = doc.data();
+
+        // Skip if not due yet
+        const sendAtMs = reminder.sendAt?.toMillis ? reminder.sendAt.toMillis() : 0;
+        if (sendAtMs > now) continue;
 
         try {
           let delivered = false;
@@ -86,7 +90,7 @@ export default function initReminders({ client, adminDb, config = {} }) {
 }
 
 export async function scheduleReminder({ adminDb, userId, guildId, channelId, message, delayMs }) {
-  const sendAt = Timestamp.fromMillis(Date.now() + delayMs);
+  const sendAt = new Date(Date.now() + delayMs);
   await adminDb.collection('discord_reminders').add({
     userId,
     guildId,
