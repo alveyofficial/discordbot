@@ -80,8 +80,9 @@ export default function initAI({ client, adminDb, config = {} }) {
       });
 
       if (!response.ok) {
-        console.error(`[ai-handler] AI brain returned ${response.status}`);
-        await message.reply('Sorry, I ran into an issue. Please try again shortly.');
+        const errBody = await response.text().catch(() => '(unreadable)');
+        console.error(`[ai-handler] AI brain returned ${response.status}: ${errBody}`);
+        await message.reply(`Sorry, I ran into an issue (status ${response.status}). Please try again shortly.`);
         return;
       }
 
@@ -107,9 +108,9 @@ export default function initAI({ client, adminDb, config = {} }) {
       // Reply
       await message.reply(assistantText);
     } catch (err) {
-      console.error('[ai-handler] Unhandled error in messageCreate:', err);
+      console.error('[ai-handler] Unhandled error in messageCreate:', err.message || err, err.stack || '');
       try {
-        await message.reply('Sorry, I ran into an issue. Please try again shortly.');
+        await message.reply(`Sorry, I ran into an issue: ${err.message || err}. Please try again shortly.`);
       } catch {
         // Silently swallow — cannot reply
       }
