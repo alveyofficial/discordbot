@@ -4,6 +4,7 @@ dotenv.config();
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
 import { getAdminDb } from './lib/firebase.js';
 import initModmail from './modmail.js';
+import initAI from './ai-handler.js';
 
 const client = new Client({
   intents: [
@@ -22,9 +23,10 @@ client.once('ready', async () => {
   console.log(`[Alvey Bot] Ready as ${client.user.tag}`);
 
   initModmail({ client, adminDb });
+  initAI({ client, adminDb });
 
   // TODO: register slash commands (populated in task 5)
-  // TODO: wire modules (ai-handler, reminders) — populated in task 5
+  // TODO: wire modules (reminders) — populated in task 5
 });
 
 client.login(process.env.BOT_TOKEN);
