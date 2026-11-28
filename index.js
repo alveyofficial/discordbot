@@ -5,6 +5,7 @@ import { Client, GatewayIntentBits, Partials } from 'discord.js';
 import { getAdminDb } from './lib/firebase.js';
 import initModmail from './modmail.js';
 import initAI from './ai-handler.js';
+import initReminders from './reminders.js';
 
 const client = new Client({
   intents: [
@@ -24,9 +25,9 @@ client.once('ready', async () => {
 
   initModmail({ client, adminDb });
   initAI({ client, adminDb });
+  initReminders({ client, adminDb });
 
   // TODO: register slash commands (populated in task 5)
-  // TODO: wire modules (reminders) — populated in task 5
 });
 
 client.login(process.env.BOT_TOKEN);
