@@ -33,10 +33,13 @@ export default function initModmail({ client, adminDb, config = {} }) {
   const MODMAIL_TRANSCRIPTS_CHANNEL_ID = process.env.MODMAIL_TRANSCRIPTS_CHANNEL_ID;
   const STAFF_CHAT_ID = process.env.STAFF_CHAT_ID || null;
 
-  if (!GUILD_ID || !STAFF_ROLE_IDS.length || !MODMAIL_CATEGORY_ID || !MODMAIL_TRANSCRIPTS_CHANNEL_ID) {
+  if (!GUILD_ID || !STAFF_ROLE_IDS.length || !MODMAIL_TRANSCRIPTS_CHANNEL_ID) {
     throw new Error(
-      'initModmail: missing required env vars — GUILD_ID, STAFF_ROLE_ID, MODMAIL_CATEGORY_ID, MODMAIL_TRANSCRIPTS_CHANNEL_ID'
+      'initModmail: missing required env vars — GUILD_ID, STAFF_ROLE_ID, MODMAIL_TRANSCRIPTS_CHANNEL_ID'
     );
+  }
+  if (!MODMAIL_CATEGORY_ID) {
+    console.warn('[Modmail] MODMAIL_CATEGORY_ID not set — modmail channels will be created without a category.');
   }
 
   // ── Firestore helpers ────────────────────────────────────────────────────────
