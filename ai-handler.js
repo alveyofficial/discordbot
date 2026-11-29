@@ -84,7 +84,9 @@ export default function initAI({ client, adminDb, config = {} }) {
       }
 
       appendToHistory(userId, userContent, assistantText);
-      await message.reply(assistantText);
+
+      // Reply with embeds suppressed — links stay clickable but don't expand into previews
+      await message.reply({ content: assistantText, allowedMentions: { repliedUser: true }, flags: [4096] });
 
     } catch (err) {
       console.error('[ai-handler] Unhandled error:', err.message || err, err.stack || '');
